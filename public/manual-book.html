@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>User Manual — Sistem Absensi Digital SMP Islam Miftahul Huda</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #0f2a5e;
+            --navy-2: #153476;
+            --blue: #2563c9;
+            --blue-soft: #e8f0fe;
+            --gold: #e0a82e;
+            --orange: #f59e0b;
+            --ink: #17233c;
+            --muted: #6b7a96;
+            --line: #e3e9f3;
+            --bg: #f3f6fb;
+            --white: #ffffff;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            color: var(--ink);
+            background: #dce4f2;
+            font-size: 13.5px;
+            line-height: 1.65;
+        }
+
+        .toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: var(--navy);
+            color: #fff;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 16px rgba(15, 42, 94, .2);
+        }
+
+        .toolbar button {
+            background: var(--gold);
+            color: var(--navy);
+            border: 0;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font: 700 13px 'Poppins', sans-serif;
+            cursor: pointer;
+        }
+
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 18px auto;
+            background: var(--white);
+            padding: 20mm 20mm 22mm 20mm;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(15, 42, 94, .14);
+            overflow: hidden;
+            page-break-after: always;
+        }
+
+        /* Cover Page */
+        .cover {
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: linear-gradient(160deg, #ffffff 55%, #eef3fb 100%);
+        }
+
+        .cover-top-decor {
+            position: relative;
+            height: 90px;
+        }
+
+        .cover-tri-gold {
+            position: absolute;
+            right: 40px;
+            top: -40px;
+            width: 180px;
+            height: 180px;
+            background: linear-gradient(135deg, var(--gold), var(--orange));
+            transform: rotate(45deg);
+            border-radius: 16px;
+        }
+
+        .cover-tri-navy {
+            position: absolute;
+            right: -50px;
+            top: 30px;
+            width: 140px;
+            height: 140px;
+            background: var(--navy);
+            transform: rotate(45deg);
+            border-radius: 12px;
+        }
+
+        .cover-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 28px 20mm 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .cover-brand img {
+            width: 58px;
+            height: 58px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--line);
+        }
+
+        .cover-body {
+            padding: 0 20mm;
+            position: relative;
+            z-index: 2;
+        }
+
+        .cover-tag {
+            display: inline-block;
+            background: var(--blue-soft);
+            color: var(--navy);
+            font-weight: 700;
+            font-size: 12px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+
+        .cover-title {
+            font-size: 46px;
+            font-weight: 800;
+            color: var(--navy);
+            line-height: 1.08;
+            letter-spacing: -0.5px;
+            margin: 0 0 14px;
+        }
+
+        .cover-sub {
+            font-size: 17px;
+            color: var(--muted);
+            max-width: 480px;
+            margin: 0;
+        }
+
+        .cover-sub b {
+            color: var(--navy);
+        }
+
+        .cover-footer {
+            padding: 0 20mm 22mm;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            position: relative;
+            z-index: 2;
+        }
+
+        .cover-contact {
+            font-size: 12.5px;
+            color: var(--ink);
+            line-height: 1.8;
+        }
+
+        .cover-bot-navy {
+            position: absolute;
+            left: -40px;
+            bottom: -40px;
+            width: 140px;
+            height: 140px;
+            background: var(--navy);
+            transform: rotate(45deg);
+            border-radius: 14px;
+        }
+
+        .cover-bot-gold {
+            position: absolute;
+            left: 85px;
+            bottom: -55px;
+            width: 110px;
+            height: 110px;
+            background: linear-gradient(135deg, var(--gold), var(--orange));
+            transform: rotate(45deg);
+            border-radius: 12px;
+        }
+
+        /* Headings & Content */
+        h2.sec-title {
+            font-size: 20px;
+            color: var(--navy);
+            border-left: 5px solid var(--gold);
+            padding-left: 12px;
+            margin: 0 0 14px;
+        }
+
+        h3.sub-title {
+            font-size: 15px;
+            color: var(--navy-2);
+            margin: 16px 0 8px;
+        }
+
+        p { margin: 0 0 10px; }
+
+        ul, ol {
+            margin: 6px 0 12px;
+            padding-left: 20px;
+        }
+
+        li { margin-bottom: 5px; }
+
+        .toc-row {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed var(--line);
+            padding: 5px 0;
+            font-size: 13px;
+        }
+
+        .toc-row.indent {
+            padding-left: 20px;
+            color: var(--muted);
+        }
+
+        .card-box {
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin: 10px 0 14px;
+        }
+
+        .num-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--blue);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            margin: 0 3px;
+        }
+
+        .shot-box {
+            border: 2px dashed #b8c7e0;
+            background: #f8fafd;
+            border-radius: 12px;
+            padding: 28px 16px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12.5px;
+            margin: 10px 0 16px;
+        }
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 10px 0 16px;
+        }
+
+        .role-card {
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-top: 4px solid var(--navy);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .role-card h4 {
+            margin: 0 0 6px;
+            color: var(--navy);
+            font-size: 14px;
+        }
+
+        .page-footer {
+            position: absolute;
+            left: 20mm;
+            right: 20mm;
+            bottom: 10mm;
+            border-top: 2px solid var(--navy);
+            padding-top: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11.5px;
+            color: var(--navy);
+            font-weight: 600;
+        }
+
+        .page-num {
+            background: var(--navy);
+            color: #fff;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+
+        @media print {
+            body { background: #fff; }
+            .toolbar { display: none; }
+            .page {
+                margin: 0;
+                box-shadow: none;
+                page-break-after: always;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="toolbar">
+    <div><b>Manual Book — Sistem Absensi Digital SMP Islam Miftahul Huda</b></div>
+    <button onclick="window.print()">Cetak / Simpan sebagai PDF</button>
+</div>
+
+<!-- HALAMAN 1: COVER -->
+<section class="page cover">
+    <div>
+        <div class="cover-top-decor">
+            <div class="cover-tri-gold"></div>
+            <div class="cover-tri-navy"></div>
+        </div>
+        <div class="cover-brand">
+            <img src="images/logo-sekolah.jpeg" alt="Logo SMP Islam Miftahul Huda" onerror="this.style.display='none'">
+            <div>
+                <div style="font-weight:700;font-size:15px;color:var(--navy)">SMP ISLAM MIFTAHUL HUDA</div>
+                <div style="font-size:12px;color:var(--muted)">Sistem Perkembangan &amp; Kehadiran Siswa</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cover-body">
+        <span class="cover-tag">BUKU PANDUAN PENGGUNA</span>
+        <h1 class="cover-title">SISTEM ABSENSI<br>DIGITAL<br>USER MANUAL</h1>
+        <p class="cover-sub">
+            <b>Sistem Absensi Digital:</b> Solusi Pencatatan Kehadiran Siswa Per Mata Pelajaran yang Cepat, Akurat, dan Terintegrasi di Sekolah.
+        </p>
+    </div>
+
+    <div class="cover-footer">
+        <div class="cover-bot-navy"></div>
+        <div class="cover-bot-gold"></div>
+        <div style="width:180px"></div>
+        <div class="cover-contact">
+            <div><b>Admin:</b> admin@miftahulhuda.sch.id</div>
+            <div><b>Versi Sistem:</b> Laravel 13 — Tahun 2026</div>
+        </div>
+    </div>
+</section>
+
+<!-- HALAMAN 2: KATA PENGANTAR -->
+<section class="page">
+    <h2 class="sec-title">KATA PENGANTAR</h2>
+    <p>Puji dan syukur kehadirat Allah SWT atas segala rahmat, karunia, serta hidayah-Nya sehingga Buku Panduan Pengguna (User Manual) <b>Sistem Absensi Digital SMP Islam Miftahul Huda</b> ini dapat diselesaikan dengan baik.</p>
+    <p>Sistem Absensi Digital merupakan aplikasi berbasis web yang dikembangkan untuk mendukung kebutuhan guru, wali kelas, dan administrator sekolah dalam pencatatan serta pemantauan kehadiran siswa pada setiap jam mata pelajaran secara terstruktur dan terdokumentasi.</p>
+    <p>Melalui sistem ini, guru dapat menginput kehadiran siswa langsung dari HP maupun laptop, wali kelas dapat memvalidasi status ketidakhadiran (Izin, Sakit, Alpha) di kelasnya, dan administrator dapat mengelola data master sekolah serta memantau pengisian absensi harian secara real-time.</p>
+    <p>Buku panduan ini disusun sebagai acuan resmi bagi seluruh pengguna dalam mengoperasikan sistem, mulai dari Login, pengelolaan data oleh Administrator, input absensi oleh Guru, validasi oleh Wali Kelas, hingga cetak Rekap PDF/Excel dan pengaturan PIN.</p>
+    <p>Akhir kata, semoga buku panduan ini dapat memberikan manfaat dan membantu seluruh warga sekolah dalam memanfaatkan sistem dengan optimal.</p>
+
+    <div class="page-footer">
+        <span>Manual Book Sistem Absensi Digital — SMP Islam Miftahul Huda 2026</span>
+        <span class="page-num">1</span>
+    </div>
+</section>
+
+<!-- HALAMAN 3: DAFTAR ISI -->
+<section class="page">
+    <h2 class="sec-title">DAFTAR ISI</h2>
+    <div class="toc-row"><span>Kata Pengantar</span><span>1</span></div>
+    <div class="toc-row"><span>Daftar Isi</span><span>2</span></div>
+    <div class="toc-row"><span>Tentang Aplikasi &amp; Level Pengguna</span><span>3</span></div>
+    <div class="toc-row"><span>Alur Program</span><span>3</span></div>
+    <div class="toc-row"><span>Interface Aplikasi — Login &amp; Logout</span><span>4</span></div>
+    <div class="toc-row"><span>Panduan User Administrator</span><span>5</span></div>
+    <div class="toc-row indent"><span>a. Dashboard Admin &amp; Monitoring Harian</span><span>5</span></div>
+    <div class="toc-row indent"><span>b. Kelola Guru &amp; Reset PIN</span><span>5</span></div>
+    <div class="toc-row indent"><span>c. Kelola Kelas &amp; Penunjukan Wali Kelas</span><span>6</span></div>
+    <div class="toc-row indent"><span>d. Kelola Siswa, Pindah Massal &amp; Import Excel</span><span>6</span></div>
+    <div class="toc-row indent"><span>e. Kelola Mata Pelajaran &amp; Jadwal Anti-Bentrok</span><span>7</span></div>
+    <div class="toc-row indent"><span>f. Kelola Tahun Ajaran</span><span>7</span></div>
+    <div class="toc-row"><span>Panduan User Guru &amp; Wali Kelas</span><span>8</span></div>
+    <div class="toc-row indent"><span>a. Dashboard, Jadwal &amp; Input Absensi</span><span>8</span></div>
+    <div class="toc-row indent"><span>b. Validasi Absensi (Wali Kelas)</span><span>8</span></div>
+    <div class="toc-row indent"><span>c. Rekap Kehadiran, Export PDF/Excel &amp; Pengaturan PIN</span><span>9</span></div>
+
+    <div class="page-footer">
+        <span>Manual Book Sistem Absensi Digital — SMP Islam Miftahul Huda 2026</span>
+        <span class="page-num">2</span>
+    </div>
+</section>
+
+<!-- HALAMAN 4: TENTANG APLIKASI, USER & ALUR -->
+<section class="page">
+    <h2 class="sec-title">TENTANG APLIKASI</h2>
+    <p><b>Sistem Absensi Digital</b> adalah aplikasi web yang dirancang khusus untuk mempermudah pencatatan kehadiran siswa per mata pelajaran di SMP Islam Miftahul Huda. Tampilannya responsif sehingga nyaman digunakan melalui smartphone maupun komputer tanpa perlu instalasi aplikasi tambahan.</p>
+
+    <h3 class="sub-title">User / Pengguna Aplikasi</h3>
+    <div class="role-grid">
+        <div class="role-card">
+            <h4>1. Administrator (Admin)</h4>
+            <p style="margin:0;font-size:12.5px">Mengelola data master (Guru, Kelas, Siswa, Mapel, Jadwal, Tahun Ajaran), memantau pengisian absensi guru harian, dan melihat rekap seluruh kelas (read-only).</p>
+        </div>
+        <div class="role-card">
+            <h4>2. Wali Kelas</h4>
+            <p style="margin:0;font-size:12.5px">Memiliki seluruh fungsi Guru ditambah menu <b>Validasi</b> untuk memeriksa dan menyetujui catatan ketidakhadiran siswa di kelas yang diwalikannya.</p>
+        </div>
+        <div class="role-card">
+            <h4>3. Guru</h4>
+            <p style="margin:0;font-size:12.5px">Melihat jadwal mengajar, daftar siswa pada kelas yang diajar, menginput absensi harian, dan mengunduh rekap kelasnya.</p>
+        </div>
+        <div class="role-card">
+            <h4>4. Tamu (Mode Lihat)</h4>
+            <p style="margin:0;font-size:12.5px">Melihat ringkasan dashboard dan rekap kehadiran secara <i>read-only</i> tanpa hak ubah data.</p>
+        </div>
+    </div>
+
+    <h3 class="sub-title">Alur Program</h3>
+    <ol>
+        <li>Pengguna masuk melalui halaman <b>Login</b> menggunakan Email dan PIN (atau masuk sebagai Tamu).</li>
+        <li>Admin menyiapkan Tahun Ajaran aktif, Guru, Kelas (+ Wali Kelas), Siswa, Mapel, dan Jadwal Pelajaran.</li>
+        <li>Guru membuka menu <b>Jadwal</b> atau <b>Absensi</b>, memilih jam mengajar, lalu mencatat status siswa (Hadir, Terlambat, Izin, Sakit, Alpha).</li>
+        <li>Wali Kelas memvalidasi data absensi siswa yang perlu persetujuan di menu <b>Validasi</b>.</li>
+        <li>Rekap kehadiran dapat dipantau dan diekspor ke <b>PDF</b> atau <b>Excel (.xlsx)</b>.</li>
+    </ol>
+
+    <div class="page-footer">
+        <span>Manual Book Sistem Absensi Digital — SMP Islam Miftahul Huda 2026</span>
+        <span class="page-num">3</span>
+    </div>
+</section>
+
+<!-- HALAMAN 5: LOGIN & LOGOUT -->
+<section class="page">
+    <h2 class="sec-title">INTERFACE APLIKASI</h2>
+
+    <h3 class="sub-title">1. Login Pengguna</h3>
+    <ul>
+        <li>Buka browser (disarankan Google Chrome) dan akses alamat website aplikasi.</li>
+        <li>Masukkan <b>Email</b> <span class="num-badge">1</span> dan <b>PIN</b> <span class="num-badge">2</span>, lalu klik tombol <b>Masuk</b> <span class="num-badge">3</span>.</li>
+        <li>Akun demo bawaan (PIN: <code>123456</code>): Admin (<code>admin@miftahulhuda.sch.id</code>), Wali Kelas (<code>walikelas@miftahulhuda.sch.id</code>), Guru (<code>guru@miftahulhuda.sch.id</code>).</li>
+    </ul>
+    <div class="shot-box">[ Tempel Screenshot Halaman Login di sini ]</div>
+
+    <h3 class="sub-title">2. Logout Sistem</h3>
+    <ul>
+        <li>Klik tombol <b>Keluar</b> <span class="num-badge">1</span> di bagian bawah sidebar.</li>
+        <li>Pada jendela konfirmasi, klik <b>Ya, Keluar</b> <span class="num-badge">2</span> untuk keluar dengan aman.</li>
+    </ul>
+    <div class="shot-box">[ Tempel Screenshot Modal Konfirmasi Keluar di sini ]</div>
+
+    <div class="page-footer">
+        <span>Manual Book Sistem Absensi Digital — SMP Islam Miftahul Huda 2026</span>
+        <span class="page-num">4</span>
+    </div>
+</section>
+
+<!-- HALAMAN 6: ADMIN DASHBOARD & GURU -->
+<section class="page">
+    <h2 class="sec-title">USER ADMINISTRATOR</h2>
+
+    <h3 class="sub-title">a. Dashboard Admin &amp; Monitoring Harian (<code>/admin</code>)</h3>
+    <p>Menampilkan statistik jumlah Guru, Kelas, Siswa, Mata Pelajaran, Tahun Ajaran Aktif, peringatan data otomatis (kelas tanpa wali/siswa/jadwal, guru tanpa jadwal, belum ada tahun ajaran aktif), serta tabel <b>Monitoring Pengisian Absensi Guru</b> berdasarkan tanggal yang dipilih.</p>
+    <div class="shot-box">[ Tempel Screenshot Dashboard Admin &amp; Monitoring Absensi di sini ]</div>
+
+    <h3 class="sub-title">b. Kelola Guru (<code>/admin/guru</code>)</h3>
+    <ul>
+        <li>Klik <b>+ Tambah Guru</b> <span class="num-badge">1</span> untuk membuat akun user dan profil guru sekaligus (Email unik, PIN 4–10 angka).</li>
+        <li>Gunakan kolom pencarian <span class="num-badge">2</span> untuk mencari nama/email guru.</li>
+        <li>Klik <b>Reset PIN</b> <span class="num-badge">3</span> untuk menghasilkan PIN acak 6 digit yang ditampilkan satu kali (atau ubah manual lewat tombol <b>Ubah</b>).</li>
+        <li>Hapus guru ditolak otomatis jika guru masih memiliki jadwal mengajar atau masih menjadi wali kelas.</li>
+    </ul>
+    <div class="shot-box">[ Tempel Screenshot Halaman Kelola Guru di sini ]</div>
+
+    <div class="page-footer">
+        <span>Manual Book Sistem Absensi Digital — SMP Islam Miftahul Huda 2026</span>
+        <span class="page-num">5</span>
+    </div>
+</section>
+
+<!-- HALAMAN 7: ADMIN KELAS & SISWA -->
+<section class="page">
+    <h3 class="sub-title" style="margin-top:0">c. Kelola Kelas (<code>/admin/kelas</code>)</h3>
+    <ul>
+        <li>Tambah/ubah Nama Kelas, Tingkat, dan pilih <b>Wali Kelas</b> (1 guru maksimal menjadi wali untuk 1 kelas).</li>
+        <li>Saat guru ditunjuk menjadi wali kelas, perannya otomatis menjadi <b>Wali Kelas</b> (menu Validasi aktif) dan kembali menjadi <b>Guru</b> jika dilepas.</li>
+        <li>Hapus kelas ditolak jika masih memiliki siswa atau jadwal pelajaran.</li>
+    </ul>
+    <div class="shot-box">[ Tempel Screenshot Halaman Kelola Kelas di sini ]</div>
+
+    <h3 class="sub-title">d. Kelola Siswa, Pindah Kelas Massal &amp; Import Excel (<code>/admin/siswa</code>)</h3>
+    <ul>
+        <li>Klik <b>+ Tambah Siswa</b> <span class="num-badge">1</span> untuk input manual (NIS unik, Nama, Kelas), atau gunakan filter kelas &amp; pencarian <span class="num-badge">2</span>.</li>
+        <li><b>Pindah Kelas Massal</b> <span class="num-badge">3</span>: centang siswa, pilih kelas tujuan, lalu klik <b>Pindahkan Terpilih</b>.</li>
+        <li><b>Import Excel</b> <span class="num-badge">4</span>: klik <b>Unduh Template Excel</b> (<code>.xlsx</code>), isi kolom NIS, Nama, dan Kelas, lalu upload file dan klik <b>Import Siswa</b>. Laporan berhasil/dilewati dan error per baris tampil otomatis.</li>
+    </ul>
+    <div class="shot-box">[ Tempel Screenshot Halaman Kelola Siswa di sini ]</div>
+
+    <div class="page-footer">
+        <span>Manual Book Sistem Absensi Digital — SMP Islam Miftahul Huda 2026</span>
+        <span class="page-num">6</span>
+    </div>
+</section>
+
+<!-- HALAMAN 8: ADMIN MAPEL, JADWAL, TAHUN AJARAN -->
+<section class="page">
+    <h3 class="sub-title" style="margin-top:0">e. Kelola Mata Pelajaran (<code>/admin/mapel</code>)</h3>
+    <p>Mengelola Kode Mapel (unik) dan Nama Mata Pelajaran. Penghapusan mapel ditolak jika masih dipakai pada jadwal pelajaran.</p>
+
+    <h3 class="sub-title">f. Kelola Jadwal Pelajaran Anti-Bentrok (<code>/admin/jadwal</code>)</h3>
+    <ul>
+        <li>Filter jadwal berdasarkan Kelas, Guru, dan Hari (Senin–Sabtu).</li>
+        <li>Sistem otomatis menolak jadwal yang bentrok untuk <b>guru yang sama</b> maupun <b>kelas yang sama</b> pada hari dan jam yang beririsan.</li>
+    </ul>
+    <div class="shot-box">[ Tempel Screenshot Halaman Kelola Jadwal di sini ]</div>
+
+    <h3 class="sub-title">g. Kelola Tahun Ajaran (<code>/admin/tahun-ajaran</code>)</h3>
+    <ul>
+        <li>Tambah/ubah tahun ajaran (contoh: <code>2026/2027</code>), semester (Ganjil/Genap), dan rentang tanggal (tidak boleh tumpang tindih).</li>
+        <li>Klik <b>Jadikan Aktif</b> untuk mengaktifkan periode berjalan (hanya satu tahun ajaran aktif pada satu waktu).</li>
+    </ul>
+    <div class="shot-box">[ Tempel Screenshot Halaman Tahun Ajaran di sini ]</div>
+
+    <div class="page-footer">
+        <span>Manual Book Sistem Absensi Digital — SMP Islam Miftahul Huda 2026</span>
+        <span class="page-num">7</span>
+    </div>
+</section>
+
+<!-- HALAMAN 9: GURU & WALI KELAS -->
+<section class="page">
+    <h2 class="sec-title">USER GURU &amp; WALI KELAS</h2>
+
+    <h3 class="sub-title">a. Dashboard, Jadwal &amp; Input Absensi</h3>
+    <ul>
+        <li>Setelah login, Guru melihat ringkasan jadwal mengajar hari ini di <b>Dashboard</b> (<code>/dashboard</code>) dan daftar lengkap di <b>Jadwal Pelajaran</b> (<code>/jadwal</code>).</li>
+        <li>Di menu <b>Absensi</b> (<code>/absensi</code>), pilih jadwal dan tanggal, lalu tandai status setiap siswa: <b>Hadir, Terlambat, Izin, Sakit,</b> atau <b>Alpha</b>, kemudian klik <b>Simpan</b>.</li>
+    </ul>
+    <div class="shot-box">[ Tempel Screenshot Halaman Input Absensi Guru di sini ]</div>
+
+    <h3 class="sub-title">b. Validasi Absensi — Khusus Wali Kelas (<code>/validasi</code>)</h3>
+    <ul>
+        <li>Menu <b>Validasi</b> muncul otomatis bagi guru yang ditunjuk sebagai Wali Kelas beserta jumlah data yang menunggu validasi.</li>
+        <li>Wali Kelas dapat memeriksa dan menyetujui status ketidakhadiran siswa pada kelas yang diwalikannya.</li>
+    </ul>
+    <div class="shot-box">[ Tempel Screenshot Halaman Validasi Wali Kelas di sini ]</div>
+
+    <div class="page-footer">
+        <span>Manual Book Sistem Absensi Digital — SMP Islam Miftahul Huda 2026</span>
+        <span class="page-num">8</span>
+    </div>
+</section>
+
+<!-- HALAMAN 10: REKAP & PENGATURAN -->
+<section class="page">
+    <h3 class="sub-title" style="margin-top:0">c. Rekap Kehadiran &amp; Export PDF/Excel (<code>/rekap</code>)</h3>
+    <ul>
+        <li>Pilih kelas dan rentang tanggal untuk menampilkan rekap kehadiran siswa secara lengkap.</li>
+        <li>Klik tombol <b>PDF</b> atau <b>Excel</b> untuk mengunduh laporan siap cetak.</li>
+        <li>Admin dapat melihat rekap seluruh kelas (read-only), sedangkan Guru hanya melihat kelas yang diajar/diwalikan.</li>
+    </ul>
+    <div class="shot-box">[ Tempel Screenshot Halaman Rekap &amp; Tombol Export di sini ]</div>
+
+    <h3 class="sub-title">d. Pengaturan &amp; Ubah PIN (<code>/pengaturan</code>)</h3>
+    <ul>
+        <li>Seluruh pengguna (Admin, Wali Kelas, Guru) dapat melihat profil akun dan mengganti PIN secara mandiri dengan mengisi PIN lama dan PIN baru (4–10 angka).</li>
+    </ul>
+    <div class="shot-box">[ Tempel Screenshot Halaman Pengaturan di sini ]</div>
+
+    <div class="card-box">
+        <b>Catatan Keamanan Data:</b> Riwayat absensi siswa tetap tersimpan aman meskipun terjadi pergantian tahun ajaran aktif atau perpindahan kelas massal.
+    </div>
+
+    <div class="page-footer">
+        <span>Manual Book Sistem Absensi Digital — SMP Islam Miftahul Huda 2026</span>
+        <span class="page-num">9</span>
+    </div>
+</section>
+
+</body>
+</html>
