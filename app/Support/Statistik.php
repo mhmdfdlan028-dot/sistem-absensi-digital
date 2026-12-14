@@ -53,14 +53,17 @@ class Statistik
      *
      * @return array{rows: Collection, total: array, perTanggal: Collection}
      */
-    public static function rekapKelas(int $kelasId, TahunAjaran $ta, ?int $mapelId = null, ?int $batasGuruId = null): array
+    public static function rekapKelas(int $kelasId, TahunAjaran $ta, ?int $mapelId = null, ?int $batasGuruId = null, ?string $mulai = null, ?string $selesai = null): array
     {
         $siswa = \App\Models\Siswa::where('id_kelas', $kelasId)->orderBy('nama')->get();
+
+        $tglMulai = $mulai ?? $ta->tanggal_mulai->toDateString();
+        $tglSelesai = $selesai ?? $ta->tanggal_selesai->toDateString();
 
         $q = \App\Models\Absensi::query()
             ->join('jadwal_pelajaran as j', 'j.id_jadwal', '=', 'absensi_pembelajaran.id_jadwal')
             ->where('j.id_kelas', $kelasId)
-            ->whereBetween('absensi_pembelajaran.tanggal', [$ta->tanggal_mulai->toDateString(), $ta->tanggal_selesai->toDateString()]);
+            ->whereBetween('absensi_pembelajaran.tanggal', [$tglMulai, $tglSelesai]);
 
         if ($mapelId) {
             $q->where('j.id_mapel', $mapelId);

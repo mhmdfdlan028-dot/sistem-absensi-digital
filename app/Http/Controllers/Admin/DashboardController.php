@@ -17,13 +17,17 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
+        // Ambil tahun ajaran yang sedang aktif
         $tahunAktif = TahunAjaran::where('is_aktif', true)->first();
 
+        // Gunakan tanggal dari filter jika ada, jika tidak pakai tanggal hari ini
         $tanggal = $request->filled('tanggal')
             ? Carbon::parse($request->query('tanggal'))
             : Carbon::today();
+        // Konversi tanggal menjadi nama hari (Senin, Selasa, dst.)
         $hari = Akses::namaHari($tanggal);
 
+        // Ambil jadwal pada hari tersebut beserta jumlah absensi yang sudah masuk pada tanggal terpilih
         $jadwalHariIni = JadwalPelajaran::query()
             ->with(['kelas', 'mapel', 'guru'])
             ->withCount([
@@ -33,6 +37,7 @@ class DashboardController extends Controller
             ->orderBy('jam_mulai')
             ->get();
 
+        // Hitung ringkasan jadwal yang sudah diisi dan yang belum diisi absensinya
         $sudahDiisi = $jadwalHariIni->where('absensi_hari_ini_count', '>', 0)->count();
         $belumDiisi = $jadwalHariIni->where('absensi_hari_ini_count', 0)->count();
 

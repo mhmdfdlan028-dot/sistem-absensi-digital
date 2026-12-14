@@ -5,13 +5,12 @@
 @php
     $t = $rekap['total']; $all = max($t['semua'], 1);
     $P = fn ($n) => \App\Support\Statistik::persen($n, $all);
-    $q = ['kelas' => $kelas->id_kelas, 'semester' => $semester, 'tahun_ajaran' => $tahunAjaran, 'mapel' => $mapelId];
+    $q = ['kelas' => $kelas->id_kelas, 'semester' => $semester, 'tahun_ajaran' => $tahunAjaran, 'mapel' => $mapelId, 'periode' => $periode, 'tanggal' => $tanggal];
 @endphp
 <div class="page-head">
     <div><h1>Rekap Absensi</h1><div class="crumb">Dashboard <span>›</span> Rekap</div></div>
     @if($bolehExport)
     <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <a class="btn btn-ghost" href="{{ route('rekap.pdf', $q) }}"><x-icon name="file-text" :size="17"/> Export PDF</a>
         <a class="btn btn-primary" href="{{ route('rekap.excel', $q) }}"><x-icon name="sheet" :size="17"/> Export Excel</a>
     </div>
     @endif
@@ -35,6 +34,15 @@
             <option value="">Semua mapel</option>
             @foreach($mapelList as $m)<option value="{{ $m->id_mapel }}" @selected($mapelId == $m->id_mapel)>{{ $m->nama_mapel }}</option>@endforeach
         </select></div>
+    <div class="field"><label for="periode">Periode</label>
+        <select class="select" id="periode" name="periode">
+            <option value="semester" @selected($periode === 'semester')>Per Semester</option>
+            <option value="harian" @selected($periode === 'harian')>Harian</option>
+            <option value="mingguan" @selected($periode === 'mingguan')>Mingguan</option>
+            <option value="bulanan" @selected($periode === 'bulanan')>Bulanan</option>
+        </select></div>
+    <div class="field"><label for="tanggal">Tanggal Acuan</label>
+        <input class="input" type="date" id="tanggal" name="tanggal" value="{{ $tanggal }}"></div>
     <div class="actions"><button class="btn btn-primary"><x-icon name="search" :size="16"/> Tampilkan</button></div>
 </form>
 

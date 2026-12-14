@@ -8,27 +8,33 @@ use App\Models\MataPelajaran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Yajra\DataTables\Facades\DataTables;
 
 class MapelController extends Controller
 {
     public function index(Request $request)
     {
-        $cari = trim((string) $request->query('cari', ''));
+        if ($request->ajax()) {
+            $query = MataPelajaran::query()->withCount('jadwal');
 
-        $mapel = MataPelajaran::query()
-            ->withCount('jadwal')
-            ->when($cari !== '', function ($q) use ($cari) {
-                $q->where('nama_mapel', 'like', "%{$cari}%")
-                    ->orWhere('kode_mapel', 'like', "%{$cari}%");
-            })
-            ->orderBy('nama_mapel')
-            ->paginate(15)
-            ->withQueryString();
+            return DataTables::of($query)
+                ->editColumn('kode_mapel', fn (MataPelajaran $m) => '<span class="badge">'.e($m->kode_mapel).'</span>')
+                ->addColumn('aksi', function (MataPelajaran $m) {
+                    $editUrl = route('admin.mapel.edit', $m);
+                    $delUrl = route('admin.mapel.destroy', $m);
+                    $csrf = csrf_field();
+                    $del = method_field('DELETE');
+                    $namaEsc = e(addslashes($m->nama_mapel));
 
-        return view('admin.mapel.index', [
-            'mapel' => $mapel,
-            'cari' => $cari,
-        ]);
+                    return '<a href="'.$editUrl.'" class="btn btn-ghost" style="padding:6px 10px">Ubah</a> '
+                        .'<form method="POST" action="'.$delUrl.'" style="display:inline" onsubmit="return confirm(\'Yakin ingin menghapus mata pelajaran '.$namaEsc.'?\')">'
+                        .$csrf.$del.'<button type="submit" class="btn btn-danger" style="padding:6px 10px">Hapus</button></form>';
+                })
+                ->rawColumns(['kode_mapel', 'aksi'])
+                ->make(true);
+        }
+
+        return view('admin.mapel.index');
     }
 
     public function create()
@@ -92,6 +98,7 @@ class MapelController extends Controller
 
     public function destroy(MataPelajaran $mapel): RedirectResponse
     {
+        // Tolak penghapusan jika mata pelajaran masih dipakai di jadwal pelajaran
         if (JadwalPelajaran::where('id_mapel', $mapel->id_mapel)->exists()) {
             return back()->withErrors(['hapus' => "Mata pelajaran {$mapel->nama_mapel} tidak dapat dihapus karena masih digunakan di jadwal pelajaran."]);
         }

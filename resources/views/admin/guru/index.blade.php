@@ -22,19 +22,9 @@
     </div>
 @endif
 
-<div class="card" style="margin-bottom:16px">
-    <form method="GET" action="{{ route('admin.guru.index') }}" style="display:flex;gap:10px;flex-wrap:wrap">
-        <input class="input" type="text" name="cari" value="{{ $cari }}" placeholder="Cari nama atau email guru..." style="max-width:320px">
-        <button class="btn btn-primary" type="submit">Cari</button>
-        @if($cari !== '')
-            <a href="{{ route('admin.guru.index') }}" class="btn btn-ghost">Reset</a>
-        @endif
-    </form>
-</div>
-
 <div class="card">
-    <div style="overflow-x:auto">
-        <table class="tbl">
+    <div class="table-wrap" style="overflow-x:auto">
+        <table class="tbl" id="tbl-guru" style="width:100%">
             <thead>
                 <tr>
                     <th>Nama</th>
@@ -44,44 +34,36 @@
                     <th style="text-align:right">Aksi</th>
                 </tr>
             </thead>
-            <tbody>
-                @forelse($guru as $g)
-                    <tr>
-                        <td><b>{{ $g->nama }}</b></td>
-                        <td>{{ $g->user?->email ?? '-' }}</td>
-                        <td>
-                            @if($g->user?->isWaliKelas())
-                                <span class="badge badge-ok">Wali Kelas</span>
-                            @else
-                                <span class="badge">Guru</span>
-                            @endif
-                        </td>
-                        <td>{{ $g->kelasWali->pluck('nama_kelas')->join(', ') ?: '-' }}</td>
-                        <td style="text-align:right;white-space:nowrap">
-                            <a href="{{ route('admin.guru.edit', $g) }}" class="btn btn-ghost" style="padding:6px 10px">Ubah</a>
-
-                            <form method="POST" action="{{ route('admin.guru.reset-pin', $g) }}" style="display:inline" onsubmit="return confirm('Reset PIN acak 6 digit untuk {{ addslashes($g->nama) }}?')">
-                                @csrf @method('PUT')
-                                <input type="hidden" name="mode" value="acak">
-                                <button type="submit" class="btn btn-ghost" style="padding:6px 10px">Reset PIN</button>
-                            </form>
-
-                            <form method="POST" action="{{ route('admin.guru.destroy', $g) }}" style="display:inline" onsubmit="return confirm('Yakin ingin menghapus guru {{ addslashes($g->nama) }}?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-danger" style="padding:6px 10px">Hapus</button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="5" style="text-align:center;color:var(--muted)">Tidak ada data guru.</td>
-                    </tr>
-                @endforelse
-            </tbody>
         </table>
-    </div>
-    <div style="margin-top:14px">
-        {{ $guru->links() }}
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+$(function () {
+    $('#tbl-guru').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: '{{ route('admin.guru.index') }}',
+        order: [[0, 'asc']],
+        columns: [
+            { data: 'nama', name: 'nama' },
+            { data: 'email', name: 'user.email', orderable: false },
+            { data: 'peran', name: 'peran', orderable: false, searchable: false },
+            { data: 'wali_kelas', name: 'wali_kelas', orderable: false, searchable: false },
+            { data: 'aksi', name: 'aksi', orderable: false, searchable: false, className: 'dt-right' }
+        ],
+        language: {
+            search: 'Cari:',
+            lengthMenu: 'Tampilkan _MENU_ data',
+            info: 'Menampilkan _START_–_END_ dari _TOTAL_ data',
+            infoEmpty: 'Tidak ada data',
+            zeroRecords: 'Data tidak ditemukan',
+            processing: 'Memuat...',
+            paginate: { previous: 'Sebelumnya', next: 'Berikutnya' }
+        }
+    });
+});
+</script>
+@endpush

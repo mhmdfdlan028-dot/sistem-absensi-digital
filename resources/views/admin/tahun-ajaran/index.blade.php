@@ -12,7 +12,7 @@
 
 <div class="card">
     <div class="table-wrap" style="overflow-x:auto">
-        <table class="tbl">
+        <table class="tbl" id="tbl-tahun-ajaran" style="width:100%">
             <thead>
                 <tr>
                     <th>Tahun Ajaran</th>
@@ -22,43 +22,35 @@
                     <th style="text-align:right">Aksi</th>
                 </tr>
             </thead>
-            <tbody>
-                @forelse($tahunAjaran as $t)
-                    <tr>
-                        <td><b>{{ $t->tahun_ajaran }}</b></td>
-                        <td>{{ $t->semester }}</td>
-                        <td>{{ $t->tanggal_mulai->format('d/m/Y') }} – {{ $t->tanggal_selesai->format('d/m/Y') }}</td>
-                        <td>
-                            @if($t->is_aktif)
-                                <span class="badge badge-ok">Aktif</span>
-                            @else
-                                <span class="badge">Tidak Aktif</span>
-                            @endif
-                        </td>
-                        <td style="text-align:right;white-space:nowrap">
-                            @unless($t->is_aktif)
-                                <form method="POST" action="{{ route('admin.tahun-ajaran.aktifkan', $t) }}" style="display:inline" onsubmit="return confirm('Jadikan {{ $t->tahun_ajaran }} ({{ $t->semester }}) sebagai tahun ajaran aktif?')">
-                                    @csrf @method('PUT')
-                                    <button type="submit" class="btn btn-primary" style="padding:6px 10px">Jadikan Aktif</button>
-                                </form>
-                            @endunless
-                            <a href="{{ route('admin.tahun-ajaran.edit', $t) }}" class="btn btn-ghost" style="padding:6px 10px">Ubah</a>
-                            <form method="POST" action="{{ route('admin.tahun-ajaran.destroy', $t) }}" style="display:inline" onsubmit="return confirm('Yakin ingin menghapus tahun ajaran {{ $t->tahun_ajaran }} ({{ $t->semester }})?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-danger" style="padding:6px 10px">Hapus</button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="5" style="text-align:center;color:var(--muted)">Tidak ada data tahun ajaran.</td>
-                    </tr>
-                @endforelse
-            </tbody>
         </table>
-    </div>
-    <div style="margin-top:14px">
-        {{ $tahunAjaran->links() }}
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+$(function () {
+    $('#tbl-tahun-ajaran').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: '{{ route('admin.tahun-ajaran.index') }}',
+        columns: [
+            { data: 'tahun_ajaran', name: 'tahun_ajaran' },
+            { data: 'semester', name: 'semester' },
+            { data: 'rentang', name: 'tanggal_mulai', searchable: false },
+            { data: 'status_badge', name: 'is_aktif', searchable: false },
+            { data: 'aksi', name: 'aksi', orderable: false, searchable: false, className: 'dt-right' }
+        ],
+        language: {
+            search: 'Cari:',
+            lengthMenu: 'Tampilkan _MENU_ data',
+            info: 'Menampilkan _START_–_END_ dari _TOTAL_ data',
+            infoEmpty: 'Tidak ada data',
+            zeroRecords: 'Data tidak ditemukan',
+            processing: 'Memuat...',
+            paginate: { previous: 'Sebelumnya', next: 'Berikutnya' }
+        }
+    });
+});
+</script>
+@endpush

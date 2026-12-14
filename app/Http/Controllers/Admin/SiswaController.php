@@ -13,33 +13,37 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Yajra\DataTables\Facades\DataTables;
 
 class SiswaController extends Controller
 {
     public function index(Request $request)
     {
-        $cari = trim((string) $request->query('cari', ''));
-        $kelasId = $request->query('id_kelas');
+        if ($request->ajax()) {
+            $kelasId = $request->query('id_kelas');
 
-        $siswa = Siswa::query()
-            ->with('kelas')
-            ->withCount('absensi')
-            ->when($kelasId, fn ($q) => $q->where('id_kelas', $kelasId))
-            ->when($cari !== '', function ($q) use ($cari) {
-                $q->where(function ($w) use ($cari) {
-                    $w->where('nama', 'like', "%{$cari}%")
-                        ->orWhere('nis', 'like', "%{$cari}%");
-                });
-            })
-            ->orderBy('nama')
-            ->paginate(15)
-            ->withQueryString();
+            $query = Siswa::query()
+                ->with('kelas')
+                ->withCount('absensi')
+                ->when($kelasId, fn ($q) => $q->where('id_kelas', $kelasId));
+
+            return DataTables::of($query)
+                ->addColumn('pilih', fn (Siswa $s) => '<input type="checkbox" name="ids[]" value="'.$s->id_siswa.'" class="cb-siswa">')
+                ->addColumn('kelas_nama', fn (Siswa $s) => $s->kelas?->nama_kelas ?? '-')
+                ->addColumn('aksi', function (Siswa $s) {
+                    $editUrl = route('admin.siswa.edit', $s);
+                    $namaEsc = e(addslashes($s->nama));
+
+                    return '<a href="'.$editUrl.'" class="btn btn-ghost" style="padding:6px 10px">Ubah</a> '
+                        .'<button type="button" class="btn btn-danger" style="padding:6px 10px" '
+                        .'onclick="hapusSiswa('.$s->id_siswa.', \''.$namaEsc.'\', '.$s->absensi_count.')">Hapus</button>';
+                })
+                ->rawColumns(['pilih', 'aksi'])
+                ->make(true);
+        }
 
         return view('admin.siswa.index', [
-            'siswa' => $siswa,
             'kelasList' => Kelas::orderBy('tingkat')->orderBy('nama_kelas')->get(),
-            'cari' => $cari,
-            'kelasId' => $kelasId,
         ]);
     }
 
@@ -117,6 +121,7 @@ class SiswaController extends Controller
             'id_kelas_tujuan.exists' => 'Kelas tujuan tidak ditemukan.',
         ]);
 
+        // Pindahkan semua siswa yang dicentang ke kelas tujuan dalam 1 transaksi DB
         $jumlah = DB::transaction(function () use ($data) {
             return Siswa::whereIn('id_siswa', $data['ids'])
                 ->update(['id_kelas' => $data['id_kelas_tujuan']]);
@@ -150,6 +155,7 @@ class SiswaController extends Controller
 
     public function importExcel(Request $request): RedirectResponse
     {
+        // Validasi file upload (.xlsx, .xls, atau .csv maksimal 5 MB)
         $request->validate([
             'file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],
         ], [
@@ -158,9 +164,11 @@ class SiswaController extends Controller
             'file.max' => 'Ukuran file maksimal 5 MB.',
         ]);
 
+        // Baca seluruh baris dari sheet aktif menggunakan PhpSpreadsheet
         $spreadsheet = IOFactory::load($request->file('file')->getRealPath());
         $rows = $spreadsheet->getActiveSheet()->toArray(null, true, true, false);
 
+        // Siapkan peta nama kelas (lowercase) => id_kelas dan daftar NIS yang sudah ada
         $kelasMap = Kelas::all()->mapWithKeys(fn ($k) => [mb_strtolower(trim($k->nama_kelas)) => $k->id_kelas]);
         $nisExisting = Siswa::pluck('nis')->mapWithKeys(fn ($n) => [trim((string) $n) => true])->all();
 

@@ -11,29 +11,37 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Yajra\DataTables\Facades\DataTables;
 
 class KelasController extends Controller
 {
     public function index(Request $request)
     {
-        $cari = trim((string) $request->query('cari', ''));
+        if ($request->ajax()) {
+            $query = Kelas::query()
+                ->with('waliKelas')
+                ->withCount(['siswa', 'jadwal']);
 
-        $kelas = Kelas::query()
-            ->with('waliKelas')
-            ->withCount(['siswa', 'jadwal'])
-            ->when($cari !== '', function ($q) use ($cari) {
-                $q->where('nama_kelas', 'like', "%{$cari}%")
-                    ->orWhere('tingkat', 'like', "%{$cari}%");
-            })
-            ->orderBy('tingkat')
-            ->orderBy('nama_kelas')
-            ->paginate(10)
-            ->withQueryString();
+            return DataTables::of($query)
+                ->addColumn('wali_kelas', fn (Kelas $k) => $k->waliKelas
+                    ? e($k->waliKelas->nama)
+                    : '<span class="badge badge-warn">Belum ada</span>')
+                ->addColumn('aksi', function (Kelas $k) {
+                    $editUrl = route('admin.kelas.edit', $k);
+                    $delUrl = route('admin.kelas.destroy', $k);
+                    $csrf = csrf_field();
+                    $del = method_field('DELETE');
+                    $namaEsc = e(addslashes($k->nama_kelas));
 
-        return view('admin.kelas.index', [
-            'kelas' => $kelas,
-            'cari' => $cari,
-        ]);
+                    return '<a href="'.$editUrl.'" class="btn btn-ghost" style="padding:6px 10px">Ubah</a> '
+                        .'<form method="POST" action="'.$delUrl.'" style="display:inline" onsubmit="return confirm(\'Yakin ingin menghapus kelas '.$namaEsc.'?\')">'
+                        .$csrf.$del.'<button type="submit" class="btn btn-danger" style="padding:6px 10px">Hapus</button></form>';
+                })
+                ->rawColumns(['wali_kelas', 'aksi'])
+                ->make(true);
+        }
+
+        return view('admin.kelas.index');
     }
 
     public function create()
@@ -47,7 +55,7 @@ class KelasController extends Controller
             'mode' => 'tambah',
         ]);
     }
-
+    
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -119,6 +127,7 @@ class KelasController extends Controller
             'id_wali_guru.unique' => 'Guru tersebut sudah menjadi wali kelas lain.',
         ]);
 
+        // Update wali kelas sekaligus sinkronisasi role user (wali_kelas <-> guru)
         DB::transaction(function () use ($kelas, $data) {
             $waliLamaId = $kelas->id_wali_guru;
             $waliBaruId = $data['id_wali_guru'] ?: null;
@@ -152,14 +161,17 @@ class KelasController extends Controller
 
     public function destroy(Kelas $kelas): RedirectResponse
     {
+        // Tolak penghapusan jika kelas masih memiliki siswa
         if (Siswa::where('id_kelas', $kelas->id_kelas)->exists()) {
             return back()->withErrors(['hapus' => "Kelas {$kelas->nama_kelas} tidak dapat dihapus karena masih memiliki siswa."]);
         }
 
+        // Tolak penghapusan jika kelas masih memiliki jadwal pelajaran
         if (JadwalPelajaran::where('id_kelas', $kelas->id_kelas)->exists()) {
             return back()->withErrors(['hapus' => "Kelas {$kelas->nama_kelas} tidak dapat dihapus karena masih memiliki jadwal pelajaran."]);
         }
 
+        // Hapus kelas dan kembalikan role wali kelas menjadi 'guru' jika tidak lagi jadi wali
         DB::transaction(function () use ($kelas) {
             $waliId = $kelas->id_wali_guru;
             $kelas->delete();

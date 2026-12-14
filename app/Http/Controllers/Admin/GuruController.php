@@ -11,27 +11,42 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Yajra\DataTables\Facades\DataTables;
 
 class GuruController extends Controller
 {
     public function index(Request $request)
     {
-        $cari = trim((string) $request->query('cari', ''));
+        if ($request->ajax()) {
+            $query = Guru::query()->with(['user', 'kelasWali']);
 
-        $guru = Guru::query()
-            ->with(['user', 'kelasWali'])
-            ->when($cari !== '', function ($q) use ($cari) {
-                $q->where('nama', 'like', "%{$cari}%")
-                    ->orWhereHas('user', fn ($u) => $u->where('email', 'like', "%{$cari}%"));
-            })
-            ->orderBy('nama')
-            ->paginate(10)
-            ->withQueryString();
+            return DataTables::of($query)
+                ->addColumn('email', fn (Guru $g) => $g->user?->email ?? '-')
+                ->addColumn('peran', fn (Guru $g) => $g->user?->isWaliKelas()
+                    ? '<span class="badge badge-ok">Wali Kelas</span>'
+                    : '<span class="badge">Guru</span>')
+                ->addColumn('wali_kelas', fn (Guru $g) => $g->kelasWali->pluck('nama_kelas')->join(', ') ?: '-')
+                ->addColumn('aksi', function (Guru $g) {
+                    $editUrl = route('admin.guru.edit', $g);
+                    $resetUrl = route('admin.guru.reset-pin', $g);
+                    $delUrl = route('admin.guru.destroy', $g);
+                    $csrf = csrf_field();
+                    $put = method_field('PUT');
+                    $del = method_field('DELETE');
+                    $namaEsc = e(addslashes($g->nama));
 
-        return view('admin.guru.index', [
-            'guru' => $guru,
-            'cari' => $cari,
-        ]);
+                    return '<a href="'.$editUrl.'" class="btn btn-ghost" style="padding:6px 10px">Ubah</a> '
+                        .'<form method="POST" action="'.$resetUrl.'" style="display:inline" onsubmit="return confirm(\'Reset PIN acak 6 digit untuk '.$namaEsc.'?\')">'
+                        .$csrf.$put.'<input type="hidden" name="mode" value="acak">'
+                        .'<button type="submit" class="btn btn-ghost" style="padding:6px 10px">Reset PIN</button></form> '
+                        .'<form method="POST" action="'.$delUrl.'" style="display:inline" onsubmit="return confirm(\'Yakin ingin menghapus guru '.$namaEsc.'?\')">'
+                        .$csrf.$del.'<button type="submit" class="btn btn-danger" style="padding:6px 10px">Hapus</button></form>';
+                })
+                ->rawColumns(['peran', 'aksi'])
+                ->make(true);
+        }
+
+        return view('admin.guru.index');
     }
 
     public function create()
@@ -57,6 +72,7 @@ class GuruController extends Controller
             'pin.digits_between' => 'PIN harus terdiri dari 4 sampai 10 angka.',
         ]);
 
+        // Simpan akun user dan profil guru sekaligus dalam satu transaksi DB
         DB::transaction(function () use ($data) {
             $user = User::create([
                 'nama' => $data['nama'],
@@ -118,6 +134,7 @@ class GuruController extends Controller
     {
         $guru->load('user');
 
+        // Mode 'manual' pakai input admin; selain itu generate 6 digit angka acak
         $mode = $request->input('mode', 'acak');
 
         if ($mode === 'manual') {
@@ -132,6 +149,7 @@ class GuruController extends Controller
             $pinBaru = (string) random_int(100000, 999999);
         }
 
+        // Simpan PIN baru (otomatis ter-hash oleh cast di model User)
         $guru->user->update(['pin' => $pinBaru]);
 
         return back()

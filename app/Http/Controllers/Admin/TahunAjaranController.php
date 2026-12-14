@@ -10,19 +10,42 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Yajra\DataTables\Facades\DataTables;
 
 class TahunAjaranController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $tahunAjaran = TahunAjaran::query()
-            ->orderByDesc('is_aktif')
-            ->orderByDesc('tanggal_mulai')
-            ->paginate(15);
+        if ($request->ajax()) {
+            $query = TahunAjaran::query()
+                ->orderByDesc('is_aktif')
+                ->orderByDesc('tanggal_mulai');
 
-        return view('admin.tahun-ajaran.index', [
-            'tahunAjaran' => $tahunAjaran,
-        ]);
+            return DataTables::of($query)
+                ->addColumn('rentang', fn (TahunAjaran $t) => $t->tanggal_mulai->format('d/m/Y').' – '.$t->tanggal_selesai->format('d/m/Y'))
+                ->addColumn('status_badge', fn (TahunAjaran $t) => $t->is_aktif
+                    ? '<span class="badge badge-ok">Aktif</span>'
+                    : '<span class="badge">Tidak Aktif</span>')
+                ->addColumn('aksi', function (TahunAjaran $t) {
+                    $csrf = csrf_field();
+                    $put = method_field('PUT');
+                    $del = method_field('DELETE');
+                    $btnAktif = '';
+                    if (! $t->is_aktif) {
+                        $btnAktif = '<form method="POST" action="'.route('admin.tahun-ajaran.aktifkan', $t).'" style="display:inline" onsubmit="return confirm(\'Jadikan '.$t->tahun_ajaran.' ('.$t->semester.') sebagai tahun ajaran aktif?\')">'
+                            .$csrf.$put.'<button type="submit" class="btn btn-primary" style="padding:6px 10px">Jadikan Aktif</button></form> ';
+                    }
+
+                    return $btnAktif
+                        .'<a href="'.route('admin.tahun-ajaran.edit', $t).'" class="btn btn-ghost" style="padding:6px 10px">Ubah</a> '
+                        .'<form method="POST" action="'.route('admin.tahun-ajaran.destroy', $t).'" style="display:inline" onsubmit="return confirm(\'Yakin ingin menghapus tahun ajaran '.$t->tahun_ajaran.' ('.$t->semester.')?\')">'
+                        .$csrf.$del.'<button type="submit" class="btn btn-danger" style="padding:6px 10px">Hapus</button></form>';
+                })
+                ->rawColumns(['status_badge', 'aksi'])
+                ->make(true);
+        }
+
+        return view('admin.tahun-ajaran.index');
     }
 
     public function create()
@@ -63,6 +86,7 @@ class TahunAjaranController extends Controller
 
     public function aktifkan(TahunAjaran $tahunAjaran): RedirectResponse
     {
+        // Transaksi DB agar selalu hanya ada 1 tahun ajaran yang aktif
         DB::transaction(function () use ($tahunAjaran) {
             TahunAjaran::query()->update(['is_aktif' => false]);
             $tahunAjaran->update(['is_aktif' => true]);
@@ -73,10 +97,12 @@ class TahunAjaranController extends Controller
 
     public function destroy(TahunAjaran $tahunAjaran): RedirectResponse
     {
+        // Tolak penghapusan jika tahun ajaran sedang aktif
         if ($tahunAjaran->is_aktif) {
             return back()->withErrors(['hapus' => 'Tahun ajaran yang sedang aktif tidak dapat dihapus.']);
         }
 
+        // Cek apakah sudah ada data absensi pada rentang tanggal tahun ajaran ini
         $adaAbsensi = Absensi::whereBetween('tanggal', [
             $tahunAjaran->tanggal_mulai->toDateString(),
             $tahunAjaran->tanggal_selesai->toDateString(),
@@ -118,6 +144,7 @@ class TahunAjaranController extends Controller
 
     private function cekTumpangTindih(string $mulai, string $selesai, ?int $ignoreId = null): void
     {
+        // Cek apakah rentang tanggal beririsan dengan semester lain
         $bentrok = TahunAjaran::query()
             ->where('tanggal_mulai', '<=', $selesai)
             ->where('tanggal_selesai', '>=', $mulai)

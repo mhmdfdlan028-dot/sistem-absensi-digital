@@ -41,19 +41,15 @@
 </div>
 
 <div class="card" style="margin-bottom:16px">
-    <form method="GET" action="{{ route('admin.siswa.index') }}" class="filters" style="display:flex;gap:10px;flex-wrap:wrap">
-        <input class="input" type="text" name="cari" value="{{ $cari }}" placeholder="Cari nama atau NIS..." style="max-width:260px">
-        <select class="input" name="id_kelas" style="max-width:200px">
+    <div class="filters" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <label for="filter_kelas" style="font-weight:600;font-size:14px">Filter Kelas:</label>
+        <select class="input" id="filter_kelas" style="max-width:220px">
             <option value="">-- Semua Kelas --</option>
             @foreach($kelasList as $k)
-                <option value="{{ $k->id_kelas }}" @selected($kelasId == $k->id_kelas)>{{ $k->nama_kelas }}</option>
+                <option value="{{ $k->id_kelas }}">{{ $k->nama_kelas }}</option>
             @endforeach
         </select>
-        <button class="btn btn-primary" type="submit">Filter</button>
-        @if($cari !== '' || $kelasId)
-            <a href="{{ route('admin.siswa.index') }}" class="btn btn-ghost">Reset</a>
-        @endif
-    </form>
+    </div>
 </div>
 
 <div class="card">
@@ -70,7 +66,7 @@
         </div>
 
         <div class="table-wrap" style="overflow-x:auto">
-            <table class="tbl">
+            <table class="tbl" id="tbl-siswa" style="width:100%">
                 <thead>
                     <tr>
                         <th style="width:36px"><input type="checkbox" id="pilihSemua"></th>
@@ -80,25 +76,6 @@
                         <th style="text-align:right">Aksi</th>
                     </tr>
                 </thead>
-                <tbody>
-                    @forelse($siswa as $s)
-                        <tr>
-                            <td><input type="checkbox" name="ids[]" value="{{ $s->id_siswa }}" class="cb-siswa"></td>
-                            <td>{{ $s->nis }}</td>
-                            <td><b>{{ $s->nama }}</b></td>
-                            <td>{{ $s->kelas?->nama_kelas ?? '-' }}</td>
-                            <td style="text-align:right;white-space:nowrap">
-                                <a href="{{ route('admin.siswa.edit', $s) }}" class="btn btn-ghost" style="padding:6px 10px">Ubah</a>
-                                <button type="button" class="btn btn-danger" style="padding:6px 10px"
-                                    onclick="hapusSiswa({{ $s->id_siswa }}, '{{ addslashes($s->nama) }}', {{ $s->absensi_count }})">Hapus</button>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" style="text-align:center;color:var(--muted)">Tidak ada data siswa.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
             </table>
         </div>
     </form>
@@ -106,15 +83,45 @@
     <form method="POST" id="formHapusSiswa" style="display:none">
         @csrf @method('DELETE')
     </form>
-
-    <div style="margin-top:14px">
-        {{ $siswa->links() }}
-    </div>
 </div>
 @endsection
 
 @push('scripts')
 <script>
+$(function () {
+    const table = $('#tbl-siswa').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: {
+            url: '{{ route('admin.siswa.index') }}',
+            data: function (d) {
+                d.id_kelas = $('#filter_kelas').val();
+            }
+        },
+        order: [[2, 'asc']],
+        columns: [
+            { data: 'pilih', name: 'pilih', orderable: false, searchable: false },
+            { data: 'nis', name: 'nis' },
+            { data: 'nama', name: 'nama' },
+            { data: 'kelas_nama', name: 'kelas.nama_kelas', orderable: false },
+            { data: 'aksi', name: 'aksi', orderable: false, searchable: false, className: 'dt-right' }
+        ],
+        language: {
+            search: 'Cari:',
+            lengthMenu: 'Tampilkan _MENU_ data',
+            info: 'Menampilkan _START_–_END_ dari _TOTAL_ data',
+            infoEmpty: 'Tidak ada data',
+            zeroRecords: 'Data tidak ditemukan',
+            processing: 'Memuat...',
+            paginate: { previous: 'Sebelumnya', next: 'Berikutnya' }
+        }
+    });
+
+    $('#filter_kelas').on('change', function () {
+        table.ajax.reload();
+    });
+});
+
 document.getElementById('pilihSemua')?.addEventListener('change', function (e) {
     document.querySelectorAll('.cb-siswa').forEach(cb => cb.checked = e.target.checked);
 });

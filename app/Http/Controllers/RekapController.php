@@ -8,6 +8,7 @@ use App\Models\MataPelajaran;
 use App\Models\TahunAjaran;
 use App\Support\Akses;
 use App\Support\Statistik;
+use Carbon\Carbon;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Http\Request;
@@ -72,6 +73,8 @@ class RekapController extends Controller
             'kelas' => $request->input('kelas', $kelasList->first()?->id_kelas),
             'semester' => $request->input('semester', $aktif?->semester),
             'tahun_ajaran' => $request->input('tahun_ajaran', $aktif?->tahun_ajaran),
+            'periode' => $request->input('periode', 'semester'),
+            'tanggal' => $request->input('tanggal', Carbon::today()->toDateString()),
         ]);
 
         $data = $request->validate([
@@ -79,6 +82,8 @@ class RekapController extends Controller
             'semester' => ['required', 'in:Ganjil,Genap'],
             'tahun_ajaran' => ['required', 'string', 'max:20'],
             'mapel' => ['nullable', 'integer'],
+            'periode' => ['required', 'in:semester,harian,mingguan,bulanan'],
+            'tanggal' => ['required', 'date'],
         ]);
 
         abort_unless($kelasList->contains('id_kelas', (int) $data['kelas']), 403, 'Anda tidak memiliki akses ke kelas ini.');
@@ -92,8 +97,16 @@ class RekapController extends Controller
             $batasGuru = Akses::guruId();
         }
 
+        $tgl = Carbon::parse($data['tanggal']);
+        [$mulai, $selesai] = match ($data['periode']) {
+            'harian' => [$tgl->toDateString(), $tgl->toDateString()],
+            'mingguan' => [$tgl->copy()->startOfWeek()->toDateString(), $tgl->copy()->endOfWeek()->toDateString()],
+            'bulanan' => [$tgl->copy()->startOfMonth()->toDateString(), $tgl->copy()->endOfMonth()->toDateString()],
+            default => [null, null],
+        };
+
         $rekap = $ta
-            ? Statistik::rekapKelas($kelas->id_kelas, $ta, ($data['mapel'] ?? null) ? (int) $data['mapel'] : null, $batasGuru)
+            ? Statistik::rekapKelas($kelas->id_kelas, $ta, ($data['mapel'] ?? null) ? (int) $data['mapel'] : null, $batasGuru, $mulai, $selesai)
             : ['rows' => collect(), 'total' => array_fill_keys([...Statistik::STATUS, 'terlambat', 'semua'], 0), 'perTanggal' => collect()];
 
         $mapel = ! empty($data['mapel']) ? MataPelajaran::find($data['mapel']) : null;
@@ -107,6 +120,8 @@ class RekapController extends Controller
             'mapelId' => $mapel?->id_mapel,
             'rekap' => $rekap,
             'dibatasi' => $batasGuru !== null,
+            'periode' => $data['periode'],
+            'tanggal' => $data['tanggal'],
         ];
     }
 

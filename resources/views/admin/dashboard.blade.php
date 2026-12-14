@@ -116,7 +116,7 @@
     </div>
 
     <div class="table-wrap" style="overflow-x:auto">
-        <table class="tbl">
+        <table class="tbl" id="tbl-monitoring" style="width:100%">
             <thead>
                 <tr>
                     <th>Jam</th>
@@ -151,3 +151,20 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+$(function () {
+    $('#tbl-monitoring').DataTable({
+        language: {
+            search: 'Cari:',
+            lengthMenu: 'Tampilkan _MENU_ data',
+            info: 'Menampilkan _START_–_END_ dari _TOTAL_ data',
+            infoEmpty: 'Tidak ada data',
+            zeroRecords: 'Data tidak ditemukan',
+            paginate: { previous: 'Sebelumnya', next: 'Berikutnya' }
+        }
+    });
+});
+</script>
+@endpush

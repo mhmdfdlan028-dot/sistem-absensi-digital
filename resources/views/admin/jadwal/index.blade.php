@@ -11,35 +11,31 @@
 </div>
 
 <div class="card" style="margin-bottom:16px">
-    <form method="GET" action="{{ route('admin.jadwal.index') }}" class="filters" style="display:flex;gap:10px;flex-wrap:wrap">
-        <select class="input" name="id_kelas" style="max-width:180px">
+    <div class="filters" style="display:flex;gap:10px;flex-wrap:wrap">
+        <select class="input" id="filter_kelas" style="max-width:180px">
             <option value="">-- Semua Kelas --</option>
             @foreach($kelasList as $k)
-                <option value="{{ $k->id_kelas }}" @selected($kelasId == $k->id_kelas)>{{ $k->nama_kelas }}</option>
+                <option value="{{ $k->id_kelas }}">{{ $k->nama_kelas }}</option>
             @endforeach
         </select>
-        <select class="input" name="id_guru" style="max-width:220px">
+        <select class="input" id="filter_guru" style="max-width:220px">
             <option value="">-- Semua Guru --</option>
             @foreach($guruList as $g)
-                <option value="{{ $g->id_guru }}" @selected($guruId == $g->id_guru)>{{ $g->nama }}</option>
+                <option value="{{ $g->id_guru }}">{{ $g->nama }}</option>
             @endforeach
         </select>
-        <select class="input" name="hari" style="max-width:160px">
+        <select class="input" id="filter_hari" style="max-width:160px">
             <option value="">-- Semua Hari --</option>
             @foreach($hariList as $h)
-                <option value="{{ $h }}" @selected($hari === $h)>{{ $h }}</option>
+                <option value="{{ $h }}">{{ $h }}</option>
             @endforeach
         </select>
-        <button class="btn btn-primary" type="submit">Filter</button>
-        @if($kelasId || $guruId || $hari)
-            <a href="{{ route('admin.jadwal.index') }}" class="btn btn-ghost">Reset</a>
-        @endif
-    </form>
+    </div>
 </div>
 
 <div class="card">
     <div class="table-wrap" style="overflow-x:auto">
-        <table class="tbl">
+        <table class="tbl" id="tbl-jadwal" style="width:100%">
             <thead>
                 <tr>
                     <th>Hari</th>
@@ -50,41 +46,53 @@
                     <th style="text-align:right">Aksi</th>
                 </tr>
             </thead>
-            <tbody>
-                @forelse($jadwal as $j)
-                    <tr>
-                        <td><b>{{ $j->hari }}</b></td>
-                        <td>{{ $j->rentang }}</td>
-                        <td>{{ $j->kelas?->nama_kelas ?? '-' }}</td>
-                        <td>{{ $j->mapel?->nama_mapel ?? '-' }}</td>
-                        <td>{{ $j->guru?->nama ?? '-' }}</td>
-                        <td style="text-align:right;white-space:nowrap">
-                            <a href="{{ route('admin.jadwal.edit', $j) }}" class="btn btn-ghost" style="padding:6px 10px">Ubah</a>
-                            <button type="button" class="btn btn-danger" style="padding:6px 10px"
-                                onclick="hapusJadwal({{ $j->id_jadwal }}, {{ $j->absensi_count }})">Hapus</button>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" style="text-align:center;color:var(--muted)">Tidak ada data jadwal pelajaran.</td>
-                    </tr>
-                @endforelse
-            </tbody>
         </table>
     </div>
 
     <form method="POST" id="formHapusJadwal" style="display:none">
         @csrf @method('DELETE')
     </form>
-
-    <div style="margin-top:14px">
-        {{ $jadwal->links() }}
-    </div>
 </div>
 @endsection
 
 @push('scripts')
 <script>
+$(function () {
+    const table = $('#tbl-jadwal').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: {
+            url: '{{ route('admin.jadwal.index') }}',
+            data: function (d) {
+                d.id_kelas = $('#filter_kelas').val();
+                d.id_guru = $('#filter_guru').val();
+                d.hari = $('#filter_hari').val();
+            }
+        },
+        columns: [
+            { data: 'hari', name: 'hari' },
+            { data: 'jam', name: 'jam_mulai' },
+            { data: 'kelas_nama', name: 'kelas.nama_kelas', orderable: false },
+            { data: 'mapel_nama', name: 'mapel.nama_mapel', orderable: false },
+            { data: 'guru_nama', name: 'guru.nama', orderable: false },
+            { data: 'aksi', name: 'aksi', orderable: false, searchable: false, className: 'dt-right' }
+        ],
+        language: {
+            search: 'Cari:',
+            lengthMenu: 'Tampilkan _MENU_ data',
+            info: 'Menampilkan _START_–_END_ dari _TOTAL_ data',
+            infoEmpty: 'Tidak ada data',
+            zeroRecords: 'Data tidak ditemukan',
+            processing: 'Memuat...',
+            paginate: { previous: 'Sebelumnya', next: 'Berikutnya' }
+        }
+    });
+
+    $('#filter_kelas, #filter_guru, #filter_hari').on('change', function () {
+        table.ajax.reload();
+    });
+});
+
 function hapusJadwal(id, jmlAbsensi) {
     const pesan = jmlAbsensi > 0
         ? `PERINGATAN: Jadwal ini sudah memiliki ${jmlAbsensi} data absensi yang akan ikut terhapus! Sebaiknya edit jadwal saja. Tetap lanjutkan hapus?`

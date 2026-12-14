@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Yajra\DataTables\Facades\DataTables;
 
 class JadwalController extends Controller
 {
@@ -19,29 +20,38 @@ class JadwalController extends Controller
 
     public function index(Request $request)
     {
-        $kelasId = $request->query('id_kelas');
-        $guruId = $request->query('id_guru');
-        $hari = $request->query('hari');
+        if ($request->ajax()) {
+            $kelasId = $request->query('id_kelas');
+            $guruId = $request->query('id_guru');
+            $hari = $request->query('hari');
 
-        $jadwal = JadwalPelajaran::query()
-            ->with(['kelas', 'mapel', 'guru'])
-            ->withCount('absensi')
-            ->when($kelasId, fn ($q) => $q->where('id_kelas', $kelasId))
-            ->when($guruId, fn ($q) => $q->where('id_guru', $guruId))
-            ->when($hari, fn ($q) => $q->where('hari', $hari))
-            ->orderByRaw("FIELD(hari, 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu')")
-            ->orderBy('jam_mulai')
-            ->paginate(15)
-            ->withQueryString();
+            $query = JadwalPelajaran::query()
+                ->with(['kelas', 'mapel', 'guru'])
+                ->withCount('absensi')
+                ->when($kelasId, fn ($q) => $q->where('id_kelas', $kelasId))
+                ->when($guruId, fn ($q) => $q->where('id_guru', $guruId))
+                ->when($hari, fn ($q) => $q->where('hari', $hari));
+
+            return DataTables::of($query)
+                ->addColumn('jam', fn (JadwalPelajaran $j) => $j->rentang)
+                ->addColumn('kelas_nama', fn (JadwalPelajaran $j) => $j->kelas?->nama_kelas ?? '-')
+                ->addColumn('mapel_nama', fn (JadwalPelajaran $j) => $j->mapel?->nama_mapel ?? '-')
+                ->addColumn('guru_nama', fn (JadwalPelajaran $j) => $j->guru?->nama ?? '-')
+                ->addColumn('aksi', function (JadwalPelajaran $j) {
+                    $editUrl = route('admin.jadwal.edit', $j);
+
+                    return '<a href="'.$editUrl.'" class="btn btn-ghost" style="padding:6px 10px">Ubah</a> '
+                        .'<button type="button" class="btn btn-danger" style="padding:6px 10px" '
+                        .'onclick="hapusJadwal('.$j->id_jadwal.', '.$j->absensi_count.')">Hapus</button>';
+                })
+                ->rawColumns(['aksi'])
+                ->make(true);
+        }
 
         return view('admin.jadwal.index', [
-            'jadwal' => $jadwal,
             'kelasList' => Kelas::orderBy('tingkat')->orderBy('nama_kelas')->get(),
             'guruList' => Guru::orderBy('nama')->get(),
             'hariList' => self::HARI,
-            'kelasId' => $kelasId,
-            'guruId' => $guruId,
-            'hari' => $hari,
         ]);
     }
 
@@ -129,6 +139,7 @@ class JadwalController extends Controller
 
     private function cekBentrok(array $data, ?int $ignoreId = null): void
     {
+        // Cek bentrok jadwal guru di hari dan rentang jam yang beririsan
         $bentrokGuru = JadwalPelajaran::query()
             ->with(['guru', 'kelas', 'mapel'])
             ->where('hari', $data['hari'])
@@ -144,6 +155,7 @@ class JadwalController extends Controller
             ]);
         }
 
+        // Cek bentrok jadwal kelas di hari dan rentang jam yang beririsan
         $bentrokKelas = JadwalPelajaran::query()
             ->with(['guru', 'kelas', 'mapel'])
             ->where('hari', $data['hari'])
